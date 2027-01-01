@@ -4,11 +4,17 @@ A personal, locally saved reading journal for a year with Leo Tolstoy’s *War a
 
 ## Use the journal
 
-Open [365 Days of Tolstoy](index.html) in a modern browser. No installation, account, server, or paid service is needed. Your entries are saved in this browser on this device; they are not uploaded anywhere. Use **Export backup** regularly to download a JSON copy, and **Import backup** to restore one. Restoring replaces the entries currently in the browser, so export first if you want to keep a separate copy.
+Open [365 Days of Tolstoy](index.html) in a modern browser. No installation, account, server, or paid service is needed. Your entries are saved in this browser on this device; they are not uploaded anywhere. Use **Back up** to save a private JSON file and **Restore** to replace this browser’s entries. Back up before switching devices or moving from a downloaded file to GitHub Pages. Never commit a backup to this public repository.
 
-Choose any date on the calendar to add or edit its entry. Mark the day as read, then record the latest chapter reached, pages, reading time, notes, and a favourite quote. Save the entry, or choose **Undo day** to clear it. The statistics, streaks, chapter progress, and year-end totals update automatically. **Save calendar image** downloads a high-resolution PNG you can share.
+Choose **My calendar** for your real journal. **Year-end preview** shows sample data only. The 53 week columns run Monday through Sunday, with exactly 365 selectable dates. The year starts and ends on a Friday.
 
-The reading calendar covers January 1 through December 31, 2027. Chapter progress shows the highest chapter number you have entered. Because your journal lives in your browser, clearing browser data or switching devices can remove or hide it; keep a backup somewhere safe.
+1. Tap a square or choose **Daily check-in** and select a local date.
+2. Enter only the chapters completed that day, pages read and any private notes or quotes. Save even if you finished zero chapters. **Clear day** removes an entry.
+3. The four reading colours represent 0–5, 6–10, 11–20 and 21+ pages. **Export image** creates a 2160 × 2700 PNG of the real calendar without journal text.
+
+## Optional GitHub reading log
+
+On a day you actually read, open **Reading history & GitHub log** and copy that day's line. On GitHub, create `reading-log.md` on `main` the first time. After that, edit the same file, append the new line and commit it once. Anything in that file is public. A saved check-in alone never creates a commit. Leave missed days alone and never backdate a commit.
 
 ## Publish with GitHub Pages
 
