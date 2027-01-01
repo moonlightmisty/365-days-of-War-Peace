@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>365 Days of Tolstoy · 2027</title>
+<style>
+*{box-sizing:border-box}body{background:#120f0d;color:#eee0c5;font:15px/1.45 system-ui;margin:0;color-scheme:dark}main,dialog{background:#1d1915;border:1px solid #514333;border-radius:20px;padding:clamp(14px,4vw,36px);margin:4vh auto;width:min(94%,924px)}small,i,footer,label,summary{color:#c4a675}small{letter-spacing:.18em;font-size:11px}h1,h2,strong,footer,i{font-family:Georgia,serif}h1{font-size:clamp(29px,6vw,48px);line-height:1.1;margin:10px 0 5px}i{font-size:19px}hr{border:0;border-top:1px solid #514333;margin:20px 0}button,input,textarea,select{font:inherit;color:inherit;background:#29231e;border:1px solid #514333;border-radius:9px;padding:10px;cursor:pointer}button:hover,summary:hover{color:white;border-color:#b9a05e}nav,.pair,#stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}nav{background:#110f0d;padding:4px;border-radius:12px;gap:3px}nav button{border:0;background:none;font-size:14px}button[aria-pressed=true]{background:#40382d}#graph{display:block;width:100%;margin:20px 0 6px}rect[role]{cursor:pointer}rect[role]:hover,rect[role]:focus{stroke:#f9dfa2;outline:none}#stats div{padding:13px 16px;border:1px solid #514333;border-radius:12px;color:#c4a675;font-size:13px}strong{display:block;color:#eee0c5;font-size:26px;font-weight:normal}.row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}#progress{margin:20px 0 9px}#count,#status{color:#c4a675;font-size:13px}#track{background:#3a342d;height:7px;border-radius:8px;overflow:hidden}#bar{height:100%;background:#b9a05e}footer{text-align:center;font-style:italic;margin:20px 0}summary{cursor:pointer;padding:9px 0}dialog{width:min(94%,500px);margin:auto;max-height:94dvh;padding:22px}dialog::backdrop{background:#000a}input,textarea,select{width:100%;margin:5px 0 12px;font-size:16px;color:#eee0c5;min-width:0}textarea{resize:vertical}h2{margin:0 0 10px}.gold{background:#d3b775;color:#201912;font-weight:600}.gold:hover{color:black;background:#ebd095}#status{margin-bottom:12px}#tools{justify-content:center;font-size:13px}p{font-size:14px;color:#cdbfa8}#notice{color:#ffb99b}button:disabled{opacity:.5;cursor:default}
+@media(max-width:600px){main{margin:10px auto;width:98%}#stats div{padding:10px}strong{font-size:22px}#graph{margin-top:15px}#progress{font-size:13px}nav button{padding:9px 2px}.pair{gap:6px}footer{font-size:14px}}
+</style>
+<main>
+<small>A YEAR IN LITERATURE · 2027</small>
+<h1>365 Days of Tolstoy</h1><i>War and Peace — Leo Tolstoy</i><hr>
+<nav><button id="live">My calendar</button><button id="sample">Year-end preview</button></nav>
+<svg id="graph" viewBox="0 0 650 131" aria-label="Reading days in 2027, Monday to Sunday"></svg>
+<div id="status"></div><div id="stats"></div>
+<div class="row" id="progress">Book progress <span id="count"></span></div><div id="track"><div id="bar"></div></div>
+<footer>One year. One book. 365 opportunities to show up.</footer>
+<div id="notice" role="alert"></div>
+<div class="row" id="tools"><button class="gold" id="edit">Daily check-in</button><button id="png">Export image</button><button id="backup">Back up</button><button id="restore">Restore</button></div>
+<input type="file" hidden id="file" accept=".json">
+<details><summary>Reading history &amp; GitHub log</summary><p id="total"></p><p>On a day you read, copy that day's line into reading-log.md in your GitHub repository and commit the change to main. Only share what you want public. Notes and quotes stay out of these lines.</p><textarea id="log" readonly aria-label="Reading log"></textarea></details>
+<details><summary>How to use this journal</summary><p>Select a square or use Daily check-in to choose a date. Saving marks that day as read, even if you finish no chapters. Record only new chapters completed that day. Colours show 0–5, 6–10, 11–20 or 21+ pages. A blank square means no entry.</p><p>Your current streak continues through yesterday until today ends. Book progress counts chapters. Consistency counts reading days out of 365.</p><p>Records stay in this browser. Back up regularly and before switching devices or moving to GitHub Pages. Restore replaces this browser’s journal. Keep backups private as they include notes and quotes.</p></details>
+</main>
+<dialog id="dialog"><form id="form"><h2>Daily check-in</h2>
+<label>Reading date<input required type="date" id="date" min="2027-01-01" max="2027-12-31"></label>
+<div class="pair"><label>Chapters finished<input type="number" min="0" max="361" id="chap" required></label><label>Pages read<input type="number" min="0" max="99999" id="pages" required></label></div>
+<label>Notes<textarea id="notes" rows="3"></textarea></label><label>Favourite quote<textarea id="quote" rows="2"></textarea></label>
+<div class="row"><button type="button" id="remove">Clear day</button><button type="button" id="cancel">Cancel</button><button class="gold">Save day</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id),key='tolstoy-2027-v1',palette=['#3a342d','#3c5940','#55774a','#83a36b','#b9a05e'],months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+const days=Array.from({length:365},(_,i)=>new Date(Date.UTC(2027,0,i+1)).toISOString().slice(0,10))
+function today(){let d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+let data={},demo=false,locked=false
+function validate(o){
+ if(!o||typeof o!=='object'||Array.isArray(o))throw Error()
+ let sum=0
+ for(let [d,e] of Object.entries(o)){
+ if(!days.includes(d)||!e||!Number.isInteger(e.c)||e.c<0||!Number.isInteger(e.p)||e.p<0||e.p>99999||typeof e.n!=='string'||typeof e.q!=='string')throw Error()
+ sum+=e.c}
+ if(sum>361)throw Error()
+ return o
+}
+try{data=validate(JSON.parse(localStorage.getItem(key)??'{}'))}catch{locked=true;$('notice').textContent='Unable to load your journal. Check browser storage or restore a backup before editing.'}
+function commit(next){
+ try{if(!locked&&localStorage.getItem(key)!==null&&localStorage.getItem(key)!==JSON.stringify(data)){alert('Journal changed in another tab. Reload first.');return false}
+ localStorage.setItem(key,JSON.stringify(next));data=next;locked=false;$('notice').textContent='';render();return true}
+ catch{alert('Could not save. Check browser storage.');return false}}
+function summary(){
+ let n=0,run=0,best=0,c=0,p=0,current=0,t=today(),end=days.findLastIndex(d=>d<=t)
+ if(days[end]===t&&!data[t])end--
+ let colors=days.map((d,i)=>{
+ let e=data[d];run=e?run+1:0;best=Math.max(best,run);if(i===end)current=run
+ if(e){n++;c+=e.c;p+=e.p}
+ return demo?palette[((i*17%23<3&&![19,23,360,364].includes(i))||[10,350,357].includes(i))?0:1+i*13%4]:palette[!e?0:e.p<=5?1:e.p<=10?2:e.p<=20?3:4]})
+ if(demo){n=colors.filter(x=>x!==palette[0]).length;c=361;best=current=run=0;for(let x of colors){run=x===palette[0]?0:run+1;best=Math.max(best,run)}current=run}
+ return {colors,c,p,values:[n+' / 365',+(100*n/365).toFixed(1)+'%',current+' day'+(current===1?'':'s'),best+' day'+(best===1?'':'s')]}
+}
+const labels=['Reading days','Reading consistency','Current streak','Longest streak']
+function render(){
+ let {colors,c,p,values}=summary()
+ $('live').setAttribute('aria-pressed',!demo);$('sample').setAttribute('aria-pressed',demo)
+ let svg='',txt=(x,y,s,size=10)=>svg+='<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="#c4b69e">'+s+'</text>'
+ months.forEach((m,i)=>txt(29+Math.floor((days.indexOf('2027-'+String(i+1).padStart(2,'0')+'-01')+4)/7)*11.5,12,m))
+ ;['Mon','','Wed','','Fri','','Sun'].forEach((s,i)=>txt(0,28+i*12,s,8))
+ days.forEach((d,i)=>{
+ let title=d+(demo?' · Sample':data[d]?' · '+data[d].p+' pages, '+data[d].c+' chapters':' · No entry')
+ svg+='<rect role="button" tabindex="0" aria-label="'+title+'" data-i="'+i+'" x="'+(29+Math.floor((i+4)/7)*11.5)+'" y="'+(20+(i+4)%7*12)+'" width="9" height="9" rx="1.5" fill="'+colors[i]+'"><title>'+title+'</title></rect>'})
+ txt(29,121,'Less',9);palette.forEach((x,i)=>svg+='<rect x="'+(57+i*13)+'" y="112" width="10" height="10" rx="1" fill="'+x+'"/>');txt(126,121,'More',9)
+ $('graph').innerHTML=svg
+ $('stats').innerHTML=values.map((v,i)=>'<div><strong>'+v+'</strong>'+labels[i]+'</div>').join('')
+ $('count').textContent=c+' / 361 chapters · '+ +(100*c/361).toFixed(1)+'%'
+ $('bar').style.width=100*c/361+'%'
+ $('status').textContent=demo?'Sample year only · Your journal is unchanged.':''
+ $('tools').hidden=demo;$('tools').style.display=demo?'none':'flex'
+ $('total').textContent=demo?'Preview only':p+' pages read'
+ $('log').value=demo?'':days.filter(d=>data[d]).map(d=>'- '+d+' | Pages read: '+data[d].p+' | Chapters completed: '+data[d].c).join('\n')
+}
+$('sample').onclick=()=>{demo=true;render()};$('live').onclick=()=>{demo=false;render()}
+function fill(){let e=data[$('date').value];$('chap').value=e?.c??0;$('pages').value=e?.p??0;$('notes').value=e?.n??'';$('quote').value=e?.q??'';$('remove').disabled=!e}
+function openDay(d){if(demo||locked)return;$('date').value=d;fill();$('dialog').showModal()}
+$('date').onchange=fill;$('edit').onclick=()=>openDay(days.includes(today())?today():today()<days[0]?days[0]:days.at(-1))
+$('graph').onclick=e=>{let r=e.target.closest('[data-i]');if(r)openDay(days[r.dataset.i])}
+$('graph').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('graph').onclick(e)}}
+$('cancel').onclick=()=>$('dialog').close()
+$('remove').onclick=()=>{let o={...data};delete o[$('date').value];if(confirm('Clear this entry, including notes and quote?')&&commit(o))$('dialog').close()}
+$('form').onsubmit=e=>{e.preventDefault();let d=$('date').value;if(d>today())return alert('Save this day after you read on it.')
+let o={...data,[d]:{c:+$('chap').value,p:+$('pages').value,n:$('notes').value,q:$('quote').value}}
+try{validate(o)}catch{return alert('Chapter total cannot exceed 361. Enter only chapters finished on this day.')}
+if(commit(o))$('dialog').close()}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('backup').onclick=()=>{if(!locked)download(new Blob([JSON.stringify({journal:key,entries:data},null,2)],{type:'application/json'}),'Tolstoy-'+today()+'.json')}
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value=''
+try{let o=JSON.parse(await f.text());if(o.journal!==key)throw Error();let next=validate(o.entries)
+if(confirm('Replace your current journal with '+Object.keys(next).length+' reading days?'))commit(next)}
+catch{alert('Invalid backup. Your journal is unchanged.')}}
+$('png').onclick=async()=>{
+let canvas=document.createElement('canvas');canvas.width=2160;canvas.height=2700;let ctx=canvas.getContext('2d');ctx.scale(3,3)
+function box(x,y,w,h,color,r=0){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function line(s,x,y,font='16px Arial',color='#c4a675'){ctx.font=font;ctx.fillStyle=color;ctx.fillText(s,x,y)}
+box(0,0,720,900,'#1d1915');ctx.strokeStyle='#514333';ctx.strokeRect(18,18,684,864)
+line('A  Y E A R  I N  L I T E R A T U R E    ·    2 0 2 7',42,78,'14px Arial')
+line('365 Days of Tolstoy',40,146,'54px Georgia','#eee0c5');line('War and Peace — Leo Tolstoy',42,188,'italic 24px Georgia')
+box(42,221,636,1,'#514333')
+let img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent($('graph').outerHTML.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1950" height="393" font-family="Arial" '));await img.decode();ctx.drawImage(img,35,263,650,131)
+let {values,c}=summary();values.forEach((v,i)=>{let x=42+i%2*325,y=431+Math.floor(i/2)*115;ctx.beginPath();ctx.roundRect(x,y,310,100,10);ctx.stroke();line(v,x+19,y+46,'32px Georgia','#eee0c5');line(labels[i],x+19,y+76)})
+line('Book progress',42,709,'18px Arial','#eee0c5');ctx.textAlign='right';line($('count').textContent,678,709);box(42,731,636,8,'#3a342d',4);if(c)box(42,731,636*c/361,8,'#b9a05e',4)
+ctx.textAlign='center';line(document.querySelector('footer').textContent,360,820,'italic 20px Georgia')
+canvas.toBlob(b=>download(b,'365-Days-of-Tolstoy.png'))}
+render()
+</script></html>
