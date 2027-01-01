@@ -1,487 +1,108 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#211a15">
-  <title>365 Days of Tolstoy — A Reading Journal</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --ink: #211a15;
-      --panel: #2b221c;
-      --panel-light: #352a22;
-      --paper: #f1e6cf;
-      --muted: #b9a98d;
-      --gold: #d2ad62;
-      --green: #758d62;
-      --line: #594938;
-      --serif: Georgia, "Times New Roman", serif;
-      --sans: "Trebuchet MS", Arial, sans-serif;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: radial-gradient(ellipse at top, #392b20 0, var(--ink) 56rem);
-      color: var(--paper);
-      font-family: var(--sans);
-      line-height: 1.55;
-    }
-    button, input, textarea { font: inherit; }
-    button { cursor: pointer; }
-    .wrap { width: min(1160px, calc(100% - 36px)); margin: auto; }
-    header { padding: 34px 0 20px; border-bottom: 1px solid var(--line); }
-    .topline { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-    .eyebrow, .label { color: var(--gold); font-size: .72rem; letter-spacing: .19em; text-transform: uppercase; }
-    h1, h2, h3, .stat-value { font-family: var(--serif); font-weight: 400; }
-    h1 { margin: 8px 0 0; font-size: clamp(2.3rem, 6vw, 4.5rem); line-height: 1; }
-    h1 span { color: var(--gold); font-style: italic; }
-    .subtitle { color: var(--muted); font-family: var(--serif); font-style: italic; margin: 12px 0 0; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .button {
-      border: 1px solid var(--line); border-radius: 3px; padding: 9px 13px;
-      color: var(--paper); background: #34281f; font-size: .8rem;
-    }
-    .button:hover, .button:focus-visible { border-color: var(--gold); color: var(--gold); }
-    .button.primary { background: var(--gold); color: var(--ink); border-color: var(--gold); font-weight: 700; }
-    main { padding: 25px 0 56px; }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 4px 0 28px; }
-    .stat { padding: 15px 18px; background: #2b221ccf; border: 1px solid var(--line); }
-    .stat-value { display: block; font-size: 2rem; color: var(--gold); line-height: 1.1; }
-    .stat-name { color: var(--muted); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
-    .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, .85fr); gap: 18px; align-items: start; }
-    .card { background: #29211b; border: 1px solid var(--line); padding: 21px; }
-    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-    h2 { font-size: 1.5rem; margin: 0 0 14px; }
-    h3 { font-size: 1.25rem; margin: 0 0 13px; }
-    .year-note { color: var(--muted); font-size: .78rem; }
-    .calendar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
-    .month { min-width: 0; padding: 12px; background: #211a15; border: 1px solid #493a2d; }
-    .month h3 { margin-bottom: 8px; color: var(--gold); font-size: 1.08rem; }
-    .weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
-    .weekday { text-align: center; color: #9d8e77; font-size: .58rem; }
-    .day {
-      aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid transparent; border-radius: 2px;
-      background: #3a2e25; color: #cbbda5; font-size: clamp(.54rem, .8vw, .7rem);
-    }
-    .day:hover, .day:focus-visible { outline: 1px solid var(--gold); }
-    .day.done { background: var(--green); color: #fff8e8; }
-    .day.selected { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
-    .day.empty { visibility: hidden; }
-    .legend { display: flex; gap: 16px; margin-top: 13px; color: var(--muted); font-size: .72rem; }
-    .dot { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; background: #3a2e25; }
-    .dot.done { background: var(--green); }
-    .side { display: grid; gap: 16px; }
-    .progress-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .progress-title strong { color: var(--gold); font-family: var(--serif); font-weight: 400; }
-    .bar { height: 8px; background: #17120f; border: 1px solid #574737; margin: 9px 0 8px; }
-    .bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), var(--gold)); transition: width .25s; }
-    .small { color: var(--muted); font-size: .78rem; }
-    .entry-date { color: var(--gold); font-family: var(--serif); margin: -7px 0 12px; }
-    .field { display: block; margin: 10px 0; color: var(--muted); font-size: .76rem; }
-    input[type="number"], input[type="text"], textarea {
-      display: block; width: 100%; margin-top: 5px; padding: 9px 10px;
-      background: #1e1814; border: 1px solid var(--line); border-radius: 2px; color: var(--paper);
-    }
-    input:focus, textarea:focus { outline: 1px solid var(--gold); border-color: var(--gold); }
-    textarea { min-height: 68px; resize: vertical; }
-    .check { display: flex; align-items: center; gap: 8px; color: var(--paper); font-size: .86rem; }
-    .check input { accent-color: var(--green); width: 16px; height: 16px; }
-    .form-actions { display: flex; gap: 8px; margin-top: 15px; }
-    .form-actions .button { flex: 1; }
-    .quote { border-left: 2px solid var(--gold); padding-left: 12px; color: var(--paper); font-family: var(--serif); font-style: italic; }
-    .quote cite { display: block; margin-top: 6px; color: var(--muted); font: .7rem var(--sans); }
-    .empty-quote { color: var(--muted); font-size: .8rem; }
-    footer { border-top: 1px solid var(--line); padding: 20px 0 30px; text-align: center; color: var(--muted); font-family: var(--serif); font-style: italic; font-size: .83rem; }
-    #backup-file { display: none; }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .side { grid-template-columns: repeat(2, minmax(0, 1fr)); } .calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (max-width: 620px) {
-      .wrap { width: min(100% - 22px, 500px); }
-      header { padding-top: 23px; } .topline { display: block; } .actions { margin-top: 16px; }
-      .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 18px; }
-      .stat { padding: 12px; } .stat-value { font-size: 1.65rem; }
-      .card { padding: 15px; } .calendar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .month { padding: 8px; } .day { font-size: .62rem; }
-      .side { grid-template-columns: 1fr; }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="wrap">
-      <div class="topline">
-        <div>
-          <div class="eyebrow">A year in the pages of Tolstoy · 2027</div>
-          <h1>365 Days <span>of Tolstoy</span></h1>
-          <p class="subtitle">A personal reading journal for War and Peace</p>
-        </div>
-        <div class="actions" aria-label="Journal data actions">
-          <button class="button" id="export-data">Export backup</button>
-          <button class="button" id="import-data">Import backup</button>
-          <button class="button primary" id="export-image">Save calendar image</button>
-          <input id="backup-file" type="file" accept="application/json,.json" aria-label="Choose a journal backup file">
-        </div>
-      </div>
-    </div>
-  </header>
-  <main class="wrap">
-    <section class="stats" aria-label="Reading statistics">
-      <div class="stat"><span class="stat-value" id="stat-days">0</span><span class="stat-name">Reading days</span></div>
-      <div class="stat"><span class="stat-value" id="stat-current">0</span><span class="stat-name">Current streak</span></div>
-      <div class="stat"><span class="stat-value" id="stat-longest">0</span><span class="stat-name">Longest streak</span></div>
-      <div class="stat"><span class="stat-value" id="stat-percent">0%</span><span class="stat-name">Year completed</span></div>
-    </section>
-    <div class="layout">
-      <section class="card" aria-labelledby="calendar-heading">
-        <div class="section-head">
-          <h2 id="calendar-heading">The reading calendar</h2>
-          <span class="year-note">January 1 — December 31</span>
-        </div>
-        <div id="calendar" class="calendar"></div>
-        <div class="legend"><span><i class="dot done"></i>Read that day</span><span><i class="dot"></i>A page yet to turn</span></div>
-      </section>
-      <aside class="side">
-        <section class="card" aria-labelledby="progress-heading">
-          <div class="progress-title"><h2 id="progress-heading">Through the novel</h2><strong id="chapter-count">0 / 361</strong></div>
-          <div class="bar" role="progressbar" aria-label="War and Peace chapter progress" aria-valuemin="0" aria-valuemax="361" aria-valuenow="0"><span id="progress-fill"></span></div>
-          <p class="small" id="progress-caption">Your journey through 361 chapters begins here.</p>
-        </section>
-        <section class="card" aria-labelledby="entry-heading">
-          <h2 id="entry-heading">Daily entry</h2>
-          <p class="entry-date" id="selected-date"></p>
-          <form id="entry-form">
-            <label class="check"><input type="checkbox" id="read"> I read today</label>
-            <label class="field" for="chapter">Latest chapter reached (1–361)
-              <input type="number" id="chapter" min="1" max="361" step="1" inputmode="numeric">
-            </label>
-            <label class="field" for="pages">Pages read
-              <input type="number" id="pages" min="0" step="1" inputmode="numeric">
-            </label>
-            <label class="field" for="duration">Reading time in minutes
-              <input type="number" id="duration" min="0" step="1" inputmode="numeric">
-            </label>
-            <label class="field" for="notes">Personal notes
-              <textarea id="notes" placeholder="A thought to remember…"></textarea>
-            </label>
-            <label class="field" for="quote">Favourite quote
-              <textarea id="quote" placeholder="A line that stayed with you…"></textarea>
-            </label>
-            <div class="form-actions">
-              <button class="button primary" type="submit">Save entry</button>
-              <button class="button" type="button" id="undo-entry">Undo day</button>
-            </div>
-          </form>
-          <p class="small" id="save-status" aria-live="polite"></p>
-        </section>
-        <section class="card" aria-labelledby="quote-heading">
-          <h2 id="quote-heading">From your pages</h2>
-          <div id="quote-display" class="empty-quote">Your favourite lines will find a home here.</div>
-        </section>
-        <section class="card" aria-labelledby="year-end-heading">
-          <h2 id="year-end-heading">At year’s end</h2>
-          <div class="small">Reading days <strong id="year-days">0</strong></div>
-          <div class="small">Chapters reached <strong id="year-chapters">0 / 361</strong></div>
-          <div class="small">Pages read <strong id="year-pages">0</strong></div>
-        </section>
-      </aside>
-    </div>
-  </main>
-  <footer><div class="wrap">“There is no greatness where there is not simplicity, goodness, and truth.”</div></footer>
-  <script>
-    (() => {
-      "use strict";
-      const STORAGE_KEY = "365-days-of-tolstoy-2027";
-      const YEAR = 2027;
-      const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-      const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
-      const dateKey = (date) => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
-      const validDate = (key) => /^\d{4}-\d{2}-\d{2}$/.test(key) && key.startsWith(`${YEAR}-`) && !Number.isNaN(Date.parse(`${key}T00:00:00Z`)) && new Date(`${key}T00:00:00Z`).toISOString().slice(0, 10) === key;
-      const emptyData = () => ({ version: 1, entries: {} });
-      let data = emptyData();
-      let selected = `${YEAR}-01-01`;
-      const byId = (id) => document.getElementById(id);
-
-      function normalize(value) {
-        if (!value || value.version !== 1 || !value.entries || typeof value.entries !== "object" || Array.isArray(value.entries)) throw new Error("This is not a 365 Days of Tolstoy backup.");
-        const entries = {};
-        for (const [day, entry] of Object.entries(value.entries)) {
-          if (!validDate(day) || !entry || typeof entry !== "object" || Array.isArray(entry)) continue;
-          const number = (field, max = Number.MAX_SAFE_INTEGER) => {
-            const n = Number(entry[field]);
-            return Number.isInteger(n) && n >= 0 && n <= max ? n : 0;
-          };
-          entries[day] = {
-            read: entry.read === true,
-            chapter: number("chapter", 361),
-            pages: number("pages"),
-            duration: number("duration"),
-            notes: typeof entry.notes === "string" ? entry.notes.slice(0, 10000) : "",
-            quote: typeof entry.quote === "string" ? entry.quote.slice(0, 5000) : ""
-          };
-        }
-        return { version: 1, entries };
-      }
-      function save() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
-        catch { byId("save-status").textContent = "Could not save locally. Please check your browser storage settings."; }
-      }
-      function load() {
-        try {
-          const stored = localStorage.getItem(STORAGE_KEY);
-          if (stored) data = normalize(JSON.parse(stored));
-        } catch { data = emptyData(); }
-      }
-      function buildCalendar() {
-        const host = byId("calendar");
-        for (let month = 0; month < 12; month++) {
-          const section = document.createElement("section");
-          section.className = "month";
-          const title = document.createElement("h3");
-          title.textContent = MONTHS[month];
-          section.append(title);
-          const weekdays = document.createElement("div");
-          weekdays.className = "weekdays";
-          for (const name of WEEKDAYS) {
-            const item = document.createElement("span");
-            item.className = "weekday";
-            item.textContent = name;
-            weekdays.append(item);
-          }
-          section.append(weekdays);
-          const days = document.createElement("div");
-          days.className = "days";
-          const firstWeekday = new Date(Date.UTC(YEAR, month, 1)).getUTCDay();
-          for (let blank = 0; blank < firstWeekday; blank++) {
-            const item = document.createElement("span");
-            item.className = "day empty";
-            days.append(item);
-          }
-          const count = new Date(Date.UTC(YEAR, month + 1, 0)).getUTCDate();
-          for (let number = 1; number <= count; number++) {
-            const key = dateKey(new Date(Date.UTC(YEAR, month, number)));
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "day";
-            button.dataset.date = key;
-            button.textContent = String(number);
-            button.setAttribute("aria-label", `${MONTHS[month]} ${number}, ${YEAR}`);
-            button.addEventListener("click", () => selectDate(key));
-            days.append(button);
-          }
-          section.append(days);
-          host.append(section);
-        }
-      }
-      function selectDate(key) {
-        selected = key;
-        const date = new Date(`${key}T00:00:00Z`);
-        byId("selected-date").textContent = `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}, ${YEAR}`;
-        const entry = data.entries[key] || {};
-        byId("read").checked = entry.read === true;
-        byId("chapter").value = entry.chapter || "";
-        byId("pages").value = entry.pages || "";
-        byId("duration").value = entry.duration || "";
-        byId("notes").value = entry.notes || "";
-        byId("quote").value = entry.quote || "";
-        byId("save-status").textContent = "";
-        render();
-      }
-      function streaks(readDays) {
-        const ordered = readDays.slice().sort();
-        let longest = 0;
-        let run = 0;
-        let previous = null;
-        for (const key of ordered) {
-          const time = Date.parse(`${key}T00:00:00Z`);
-          run = previous !== null && time - previous === 86400000 ? run + 1 : 1;
-          longest = Math.max(longest, run);
-          previous = time;
-        }
-        let current = 0;
-        if (ordered.length) {
-          const today = new Date();
-          const todayKey = today.getUTCFullYear() === YEAR ? dateKey(today) : null;
-          const yesterday = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 1));
-          const yesterdayKey = yesterday.getUTCFullYear() === YEAR ? dateKey(yesterday) : null;
-          let cursor = ordered[ordered.length - 1];
-          if (cursor === todayKey || cursor === yesterdayKey) {
-            while (ordered.includes(cursor)) {
-              current++;
-              const previousDate = new Date(`${cursor}T00:00:00Z`);
-              previousDate.setUTCDate(previousDate.getUTCDate() - 1);
-              cursor = dateKey(previousDate);
-            }
-          }
-        }
-        return { current, longest };
-      }
-      function render() {
-        const entries = Object.values(data.entries);
-        const readDays = Object.keys(data.entries).filter((day) => data.entries[day].read).sort();
-        const pages = entries.reduce((total, entry) => total + entry.pages, 0);
-        const chapters = entries.reduce((highest, entry) => Math.max(highest, entry.chapter), 0);
-        const { current, longest } = streaks(readDays);
-        byId("stat-days").textContent = String(readDays.length);
-        byId("stat-current").textContent = String(current);
-        byId("stat-longest").textContent = String(longest);
-        byId("stat-percent").textContent = `${((readDays.length / 365) * 100).toFixed(1)}%`;
-        byId("chapter-count").textContent = `${chapters} / 361`;
-        byId("year-days").textContent = String(readDays.length);
-        byId("year-chapters").textContent = `${chapters} / 361`;
-        byId("year-pages").textContent = String(pages);
-        byId("progress-fill").style.width = `${(chapters / 361) * 100}%`;
-        document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow", String(chapters));
-        byId("progress-caption").textContent = chapters ? `${chapters} of 361 chapters reached — ${((chapters / 361) * 100).toFixed(1)}% of the novel.` : "Your journey through 361 chapters begins here.";
-        for (const button of document.querySelectorAll(".day[data-date]")) {
-          button.classList.toggle("done", data.entries[button.dataset.date]?.read === true);
-          button.classList.toggle("selected", button.dataset.date === selected);
-          const dayDate = new Date(`${button.dataset.date}T00:00:00Z`);
-          const label = `${MONTHS[dayDate.getUTCMonth()]} ${dayDate.getUTCDate()}, ${YEAR}`;
-          button.setAttribute("aria-label", data.entries[button.dataset.date]?.read ? `${label}, reading complete` : label);
-        }
-        const quotes = Object.entries(data.entries).filter(([, entry]) => entry.quote.trim()).sort(([a], [b]) => b.localeCompare(a));
-        const display = byId("quote-display");
-        display.replaceChildren();
-        if (quotes.length) {
-          display.className = "";
-          const [day, entry] = quotes[0];
-          const quote = document.createElement("blockquote");
-          quote.className = "quote";
-          quote.append(document.createTextNode(`“${entry.quote}”`));
-          const cite = document.createElement("cite");
-          cite.textContent = `Your journal · ${day}`;
-          quote.append(cite);
-          display.append(quote);
-        } else {
-          display.className = "empty-quote";
-          display.textContent = "Your favourite lines will find a home here.";
-        }
-      }
-      byId("entry-form").addEventListener("submit", (event) => {
-        event.preventDefault();
-        const numeric = (id, max) => {
-          const text = byId(id).value.trim();
-          if (!text) return 0;
-          const value = Number(text);
-          if (!Number.isInteger(value) || value < (id === "chapter" ? 1 : 0) || value > max) throw new Error(`Please enter a whole number for ${id}.`);
-          return value;
-        };
-        try {
-          const chapter = numeric("chapter", 361);
-          const entry = {
-            read: byId("read").checked,
-            chapter,
-            pages: numeric("pages", 100000),
-            duration: numeric("duration", 100000),
-            notes: byId("notes").value.trim(),
-            quote: byId("quote").value.trim()
-          };
-          if (!entry.read && !entry.chapter && !entry.pages && !entry.duration && !entry.notes && !entry.quote) delete data.entries[selected];
-          else data.entries[selected] = entry;
-          save();
-          render();
-          byId("save-status").textContent = "Your entry is saved on this device.";
-        } catch (error) { byId("save-status").textContent = error.message; }
-      });
-      byId("undo-entry").addEventListener("click", () => {
-        delete data.entries[selected];
-        save();
-        selectDate(selected);
-        byId("save-status").textContent = "This day’s entry has been cleared.";
-      });
-      byId("export-data").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement("a");
-        anchor.href = url;
-        anchor.download = "365-days-of-tolstoy-backup.json";
-        anchor.click();
-        URL.revokeObjectURL(url);
-      });
-      byId("import-data").addEventListener("click", () => byId("backup-file").click());
-      byId("backup-file").addEventListener("change", async (event) => {
-        const [file] = event.target.files || [];
-        if (!file) return;
-        try {
-          const imported = normalize(JSON.parse(await file.text()));
-          if (!window.confirm("Replace your current journal with the entries in this backup? Export a backup first if you want to keep both.")) return;
-          data = imported;
-          save();
-          selectDate(selected);
-          byId("save-status").textContent = "Backup restored successfully.";
-        } catch { byId("save-status").textContent = "That backup could not be read. Your current journal is unchanged."; }
-        finally { event.target.value = ""; }
-      });
-      byId("export-image").addEventListener("click", () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = 1800;
-        canvas.height = 1500;
-        const context = canvas.getContext("2d");
-        context.fillStyle = "#211a15";
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.strokeStyle = "#d2ad62";
-        context.lineWidth = 3;
-        context.strokeRect(34, 34, canvas.width - 68, canvas.height - 68);
-        context.textAlign = "center";
-        context.fillStyle = "#d2ad62";
-        context.font = "italic 32px Georgia";
-        context.fillText("A YEAR WITH TOLSTOY · 2027", 900, 95);
-        context.fillStyle = "#f1e6cf";
-        context.font = "72px Georgia";
-        context.fillText("365 Days of Tolstoy", 900, 180);
-        context.font = "italic 29px Georgia";
-        context.fillStyle = "#b9a98d";
-        context.fillText("War and Peace · My reading journal", 900, 230);
-        const startX = 92;
-        const startY = 300;
-        const cell = 13;
-        const gap = 5;
-        const monthGap = 14;
-        const monthWidth = 7 * (cell + gap) + 60;
-        for (let month = 0; month < 12; month++) {
-          const col = month % 4;
-          const row = Math.floor(month / 4);
-          const x = startX + col * monthWidth;
-          const y = startY + row * 335;
-          context.textAlign = "left";
-          context.fillStyle = "#d2ad62";
-          context.font = "26px Georgia";
-          context.fillText(MONTHS[month], x, y);
-          const first = new Date(Date.UTC(YEAR, month, 1)).getUTCDay();
-          const count = new Date(Date.UTC(YEAR, month + 1, 0)).getUTCDate();
-          for (let day = 1; day <= count; day++) {
-            const key = dateKey(new Date(Date.UTC(YEAR, month, day)));
-            const dx = x + ((first + day - 1) % 7) * (cell + gap);
-            const dy = y + 18 + Math.floor((first + day - 1) / 7) * (cell + gap);
-            context.fillStyle = data.entries[key]?.read ? "#758d62" : "#493a2d";
-            context.fillRect(dx, dy, cell, cell);
-          }
-        }
-        const readDays = Object.values(data.entries).filter((entry) => entry.read).length;
-        const pages = Object.values(data.entries).reduce((total, entry) => total + entry.pages, 0);
-        const chapters = Object.values(data.entries).reduce((highest, entry) => Math.max(highest, entry.chapter), 0);
-        context.textAlign = "center";
-        context.fillStyle = "#d2ad62";
-        context.font = "38px Georgia";
-        context.fillText(`${readDays} reading days     ·     ${chapters} / 361 chapters     ·     ${pages} pages`, 900, 1375);
-        context.fillStyle = "#b9a98d";
-        context.font = "italic 25px Georgia";
-        context.fillText("“There is no greatness where there is not simplicity, goodness, and truth.”", 900, 1425);
-        canvas.toBlob((blob) => {
-          if (!blob) { byId("save-status").textContent = "The calendar image could not be created in this browser."; return; }
-          const url = URL.createObjectURL(blob);
-          const anchor = document.createElement("a");
-          anchor.href = url;
-          anchor.download = "365-days-of-tolstoy-2027.png";
-          anchor.click();
-          URL.revokeObjectURL(url);
-        }, "image/png");
-      });
-      load();
-      buildCalendar();
-      selectDate(validDate(dateKey(new Date())) ? dateKey(new Date()) : `${YEAR}-01-01`);
-    })();
-  </script>
-</body>
-</html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>365 Days of Tolstoy · 2027</title>
+<style>
+*{box-sizing:border-box}body{background:#120f0d;color:#eee0c5;font:15px/1.45 system-ui;margin:0;color-scheme:dark}main,dialog{background:#1d1915;border:1px solid #514333;border-radius:20px;padding:clamp(14px,4vw,36px);margin:4vh auto;width:min(94%,924px)}small,i,footer,label,summary{color:#c4a675}small{letter-spacing:.18em;font-size:11px}h1,h2,strong,footer,i{font-family:Georgia,serif}h1{font-size:clamp(29px,6vw,48px);line-height:1.1;margin:10px 0 5px}i{font-size:19px}hr{border:0;border-top:1px solid #514333;margin:20px 0}button,input,textarea,select{font:inherit;color:inherit;background:#29231e;border:1px solid #514333;border-radius:9px;padding:10px;cursor:pointer}button:hover,summary:hover{color:white;border-color:#b9a05e}nav,.pair,#stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}nav{background:#110f0d;padding:4px;border-radius:12px;gap:3px}nav button{border:0;background:none;font-size:14px}button[aria-pressed=true]{background:#40382d}#graph{display:block;width:100%;margin:20px 0 6px}rect[role]{cursor:pointer}rect[role]:hover,rect[role]:focus{stroke:#f9dfa2;outline:none}#stats div{padding:13px 16px;border:1px solid #514333;border-radius:12px;color:#c4a675;font-size:13px}strong{display:block;color:#eee0c5;font-size:26px;font-weight:normal}.row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}#progress{margin:20px 0 9px}#count,#status{color:#c4a675;font-size:13px}#track{background:#3a342d;height:7px;border-radius:8px;overflow:hidden}#bar{height:100%;background:#b9a05e}footer{text-align:center;font-style:italic;margin:20px 0}summary{cursor:pointer;padding:9px 0}dialog{width:min(94%,500px);margin:auto;max-height:94dvh;padding:22px}dialog::backdrop{background:#000a}input,textarea,select{width:100%;margin:5px 0 12px;font-size:16px;color:#eee0c5;min-width:0}textarea{resize:vertical}h2{margin:0 0 10px}.gold{background:#d3b775;color:#201912;font-weight:600}.gold:hover{color:black;background:#ebd095}#status{margin-bottom:12px}#tools{justify-content:center;font-size:13px}p{font-size:14px;color:#cdbfa8}#notice{color:#ffb99b}button:disabled{opacity:.5;cursor:default}
+@media(max-width:600px){main{margin:10px auto;width:98%}#stats div{padding:10px}strong{font-size:22px}#graph{margin-top:15px}#progress{font-size:13px}nav button{padding:9px 2px}.pair{gap:6px}footer{font-size:14px}}
+</style>
+<main>
+<small>A YEAR IN LITERATURE · 2027</small>
+<h1>365 Days of Tolstoy</h1><i>War and Peace — Leo Tolstoy</i><hr>
+<nav><button id="live">My calendar</button><button id="sample">Year-end preview</button></nav>
+<svg id="graph" viewBox="0 0 650 131" aria-label="Reading days in 2027, Monday to Sunday"></svg>
+<div id="status"></div><div id="stats"></div>
+<div class="row" id="progress">Book progress <span id="count"></span></div><div id="track"><div id="bar"></div></div>
+<footer>One year. One book. 365 opportunities to show up.</footer>
+<div id="notice" role="alert"></div>
+<div class="row" id="tools"><button class="gold" id="edit">Daily check-in</button><button id="png">Export image</button><button id="backup">Back up</button><button id="restore">Restore</button></div>
+<input type="file" hidden id="file" accept=".json">
+<details><summary>Reading history &amp; GitHub log</summary><p id="total"></p><p>On a day you read, copy that day's line into reading-log.md in your GitHub repository and commit the change to main. Only share what you want public. Notes and quotes stay out of these lines.</p><textarea id="log" readonly aria-label="Reading log"></textarea></details>
+<details><summary>How to use this journal</summary><p>Select a square or use Daily check-in to choose a date. Saving marks that day as read, even if you finish no chapters. Record only new chapters completed that day. Colours show 0–5, 6–10, 11–20 or 21+ pages. A blank square means no entry.</p><p>Your current streak continues through yesterday until today ends. Book progress counts chapters. Consistency counts reading days out of 365.</p><p>Records stay in this browser. Back up regularly and before switching devices or moving to GitHub Pages. Restore replaces this browser’s journal. Keep backups private as they include notes and quotes.</p></details>
+</main>
+<dialog id="dialog"><form id="form"><h2>Daily check-in</h2>
+<label>Reading date<input required type="date" id="date" min="2027-01-01" max="2027-12-31"></label>
+<div class="pair"><label>Chapters finished<input type="number" min="0" max="361" id="chap" required></label><label>Pages read<input type="number" min="0" max="99999" id="pages" required></label></div>
+<label>Notes<textarea id="notes" rows="3"></textarea></label><label>Favourite quote<textarea id="quote" rows="2"></textarea></label>
+<div class="row"><button type="button" id="remove">Clear day</button><button type="button" id="cancel">Cancel</button><button class="gold">Save day</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id),key='tolstoy-2027-v1',palette=['#3a342d','#3c5940','#55774a','#83a36b','#b9a05e'],months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+const days=Array.from({length:365},(_,i)=>new Date(Date.UTC(2027,0,i+1)).toISOString().slice(0,10))
+function today(){let d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+let data={},demo=false,locked=false
+function validate(o){
+ if(!o||typeof o!=='object'||Array.isArray(o))throw Error()
+ let sum=0
+ for(let [d,e] of Object.entries(o)){
+ if(!days.includes(d)||!e||!Number.isInteger(e.c)||e.c<0||!Number.isInteger(e.p)||e.p<0||e.p>99999||typeof e.n!=='string'||typeof e.q!=='string')throw Error()
+ sum+=e.c}
+ if(sum>361)throw Error()
+ return o
+}
+try{data=validate(JSON.parse(localStorage.getItem(key)??'{}'))}catch{locked=true;$('notice').textContent='Unable to load your journal. Check browser storage or restore a backup before editing.'}
+function commit(next){
+ try{if(!locked&&localStorage.getItem(key)!==null&&localStorage.getItem(key)!==JSON.stringify(data)){alert('Journal changed in another tab. Reload first.');return false}
+ localStorage.setItem(key,JSON.stringify(next));data=next;locked=false;$('notice').textContent='';render();return true}
+ catch{alert('Could not save. Check browser storage.');return false}}
+function summary(){
+ let n=0,run=0,best=0,c=0,p=0,current=0,t=today(),end=days.findLastIndex(d=>d<=t)
+ if(days[end]===t&&!data[t])end--
+ let colors=days.map((d,i)=>{
+ let e=data[d];run=e?run+1:0;best=Math.max(best,run);if(i===end)current=run
+ if(e){n++;c+=e.c;p+=e.p}
+ return demo?palette[((i*17%23<3&&![19,23,360,364].includes(i))||[10,350,357].includes(i))?0:1+i*13%4]:palette[!e?0:e.p<=5?1:e.p<=10?2:e.p<=20?3:4]})
+ if(demo){n=colors.filter(x=>x!==palette[0]).length;c=361;best=current=run=0;for(let x of colors){run=x===palette[0]?0:run+1;best=Math.max(best,run)}current=run}
+ return {colors,c,p,values:[n+' / 365',+(100*n/365).toFixed(1)+'%',current+' day'+(current===1?'':'s'),best+' day'+(best===1?'':'s')]}
+}
+const labels=['Reading days','Reading consistency','Current streak','Longest streak']
+function render(){
+ let {colors,c,p,values}=summary()
+ $('live').setAttribute('aria-pressed',!demo);$('sample').setAttribute('aria-pressed',demo)
+ let svg='',txt=(x,y,s,size=10)=>svg+='<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="#c4b69e">'+s+'</text>'
+ months.forEach((m,i)=>txt(29+Math.floor((days.indexOf('2027-'+String(i+1).padStart(2,'0')+'-01')+4)/7)*11.5,12,m))
+ ;['Mon','','Wed','','Fri','','Sun'].forEach((s,i)=>txt(0,28+i*12,s,8))
+ days.forEach((d,i)=>{
+ let title=d+(demo?' · Sample':data[d]?' · '+data[d].p+' pages, '+data[d].c+' chapters':' · No entry')
+ svg+='<rect role="button" tabindex="0" aria-label="'+title+'" data-i="'+i+'" x="'+(29+Math.floor((i+4)/7)*11.5)+'" y="'+(20+(i+4)%7*12)+'" width="9" height="9" rx="1.5" fill="'+colors[i]+'"><title>'+title+'</title></rect>'})
+ txt(29,121,'Less',9);palette.forEach((x,i)=>svg+='<rect x="'+(57+i*13)+'" y="112" width="10" height="10" rx="1" fill="'+x+'"/>');txt(126,121,'More',9)
+ $('graph').innerHTML=svg
+ $('stats').innerHTML=values.map((v,i)=>'<div><strong>'+v+'</strong>'+labels[i]+'</div>').join('')
+ $('count').textContent=c+' / 361 chapters · '+ +(100*c/361).toFixed(1)+'%'
+ $('bar').style.width=100*c/361+'%'
+ $('status').textContent=demo?'Sample year only · Your journal is unchanged.':''
+ $('tools').hidden=demo;$('tools').style.display=demo?'none':'flex'
+ $('total').textContent=demo?'Preview only':p+' pages read'
+ $('log').value=demo?'':days.filter(d=>data[d]).map(d=>'- '+d+' | Pages read: '+data[d].p+' | Chapters completed: '+data[d].c).join('\n')
+}
+$('sample').onclick=()=>{demo=true;render()};$('live').onclick=()=>{demo=false;render()}
+function fill(){let e=data[$('date').value];$('chap').value=e?.c??0;$('pages').value=e?.p??0;$('notes').value=e?.n??'';$('quote').value=e?.q??'';$('remove').disabled=!e}
+function openDay(d){if(demo||locked)return;$('date').value=d;fill();$('dialog').showModal()}
+$('date').onchange=fill;$('edit').onclick=()=>openDay(days.includes(today())?today():today()<days[0]?days[0]:days.at(-1))
+$('graph').onclick=e=>{let r=e.target.closest('[data-i]');if(r)openDay(days[r.dataset.i])}
+$('graph').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('graph').onclick(e)}}
+$('cancel').onclick=()=>$('dialog').close()
+$('remove').onclick=()=>{let o={...data};delete o[$('date').value];if(confirm('Clear this entry, including notes and quote?')&&commit(o))$('dialog').close()}
+$('form').onsubmit=e=>{e.preventDefault();let d=$('date').value;if(d>today())return alert('Save this day after you read on it.')
+let o={...data,[d]:{c:+$('chap').value,p:+$('pages').value,n:$('notes').value,q:$('quote').value}}
+try{validate(o)}catch{return alert('Chapter total cannot exceed 361. Enter only chapters finished on this day.')}
+if(commit(o))$('dialog').close()}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('backup').onclick=()=>{if(!locked)download(new Blob([JSON.stringify({journal:key,entries:data},null,2)],{type:'application/json'}),'Tolstoy-'+today()+'.json')}
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value=''
+try{let o=JSON.parse(await f.text());if(o.journal!==key)throw Error();let next=validate(o.entries)
+if(confirm('Replace your current journal with '+Object.keys(next).length+' reading days?'))commit(next)}
+catch{alert('Invalid backup. Your journal is unchanged.')}}
+$('png').onclick=async()=>{
+let canvas=document.createElement('canvas');canvas.width=2160;canvas.height=2700;let ctx=canvas.getContext('2d');ctx.scale(3,3)
+function box(x,y,w,h,color,r=0){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function line(s,x,y,font='16px Arial',color='#c4a675'){ctx.font=font;ctx.fillStyle=color;ctx.fillText(s,x,y)}
+box(0,0,720,900,'#1d1915');ctx.strokeStyle='#514333';ctx.strokeRect(18,18,684,864)
+line('A  Y E A R  I N  L I T E R A T U R E    ·    2 0 2 7',42,78,'14px Arial')
+line('365 Days of Tolstoy',40,146,'54px Georgia','#eee0c5');line('War and Peace — Leo Tolstoy',42,188,'italic 24px Georgia')
+box(42,221,636,1,'#514333')
+let img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent($('graph').outerHTML.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1950" height="393" font-family="Arial" '));await img.decode();ctx.drawImage(img,35,263,650,131)
+let {values,c}=summary();values.forEach((v,i)=>{let x=42+i%2*325,y=431+Math.floor(i/2)*115;ctx.beginPath();ctx.roundRect(x,y,310,100,10);ctx.stroke();line(v,x+19,y+46,'32px Georgia','#eee0c5');line(labels[i],x+19,y+76)})
+line('Book progress',42,709,'18px Arial','#eee0c5');ctx.textAlign='right';line($('count').textContent,678,709);box(42,731,636,8,'#3a342d',4);if(c)box(42,731,636*c/361,8,'#b9a05e',4)
+ctx.textAlign='center';line(document.querySelector('footer').textContent,360,820,'italic 20px Georgia')
+canvas.toBlob(b=>download(b,'365-Days-of-Tolstoy.png'))}
+render()
+</script></html>
